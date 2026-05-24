@@ -1,10 +1,11 @@
-const STATIC_VERSION = "1";
-const DYNAMIC_VERSION = "1";
+const STATIC_VERSION = "8";
+const DYNAMIC_VERSION = "3";
 const STATIC_CACHE_V = `static-v${STATIC_VERSION}`;
 const DYNAMIC_CACHE_V = `dynamic-v${DYNAMIC_VERSION}`;
 const CACHES_FILE = [
   "/",
   "./index.html",
+  "./offline.html",
   "./src/js/app.js",
   "./src/js/feed.js",
   "./src/js/fetch.js",
@@ -13,7 +14,6 @@ const CACHES_FILE = [
   "./src/css/app.css",
   "./src/css/feed.css",
   "./src/images/main-image.jpg",
-  "./src/images/sf-boat.jpg",
   "https://fonts.googleapis.com/css?family=Roboto:400,700",
   "https://fonts.googleapis.com/icon?family=Material+Icons",
   "https://cdnjs.cloudflare.com/ajax/libs/material-design-lite/1.3.0/material.indigo-pink.min.css",
@@ -39,7 +39,7 @@ self.addEventListener("activate", function (event) {
       );
     }),
   );
-  event.waitUntil(self.clients.claim());
+  return self.clients.claim();
 });
 
 self.addEventListener("fetch", function (event) {
@@ -55,7 +55,11 @@ self.addEventListener("fetch", function (event) {
               return response;
             });
           })
-          .catch((err) => {});
+          .catch((err) => {
+            return caches.open(STATIC_CACHE_V).then((cache) => {
+              return cache.match("./offline.html");
+            });
+          });
       }
     }),
   );

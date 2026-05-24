@@ -32,6 +32,17 @@ shareImageButton.addEventListener("click", openCreatePostModal);
 
 closeCreatePostModalButton.addEventListener("click", closeCreatePostModal);
 
+const saveButtonHandler = () => {
+  console.log("clicked");
+  // cache on Demanad
+  //   const assets_arr = ["./src/images/sf-boat.jpg"];
+  //   if ("caches" in window) {
+  //     caches.open("user-requested").then((cache) => {
+  //       cache.addAll(assets_arr);
+  //     });
+  // }
+};
+
 function createCard() {
   let cardWrapper = document.createElement("div");
   cardWrapper.className = "shared-moment-card mdl-card mdl-shadow--2dp";
@@ -50,6 +61,10 @@ function createCard() {
   cardSupportingText.textContent = "In San Francisco";
   cardSupportingText.style.textAlign = "center";
   cardWrapper.appendChild(cardSupportingText);
+  let saveButton = document.createElement("button");
+  saveButton.textContent = "save";
+  cardSupportingText.appendChild(saveButton);
+  saveButton.addEventListener("click", saveButtonHandler);
   componentHandler.upgradeElement(cardWrapper);
   sharedMomentsArea.appendChild(cardWrapper);
 }
