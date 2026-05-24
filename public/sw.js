@@ -1,3 +1,7 @@
+const STATIC_VERSION = "1";
+const DYNAMIC_VERSION = "1";
+const STATIC_CACHE_V = `static-v${STATIC_VERSION}`;
+const DYNAMIC_CACHE_V = `dynamic-v${DYNAMIC_VERSION}`;
 const CACHES_FILE = [
   "/",
   "./index.html",
@@ -17,13 +21,24 @@ const CACHES_FILE = [
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
-    caches.open("static-pre-caching").then((cache) => {
+    caches.open(STATIC_CACHE_V).then((cache) => {
       cache.addAll(CACHES_FILE);
     }),
   );
 });
 
 self.addEventListener("activate", function (event) {
+  event.waitUntil(
+    caches.keys().then((keyList) => {
+      return Promise.all(
+        keyList.map((key) => {
+          if (key !== STATIC_CACHE_V && key !== DYNAMIC_CACHE_V) {
+            return caches.delete(key);
+          }
+        }),
+      );
+    }),
+  );
   event.waitUntil(self.clients.claim());
 });
 
@@ -33,7 +48,14 @@ self.addEventListener("fetch", function (event) {
       if (res) {
         return res;
       } else {
-        return fetch(event.request);
+        return fetch(event.request)
+          .then((response) => {
+            return caches.open(DYNAMIC_CACHE_V).then((cache) => {
+              cache.put(event.request.url, response.clone());
+              return response;
+            });
+          })
+          .catch((err) => {});
       }
     }),
   );
